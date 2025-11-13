@@ -1,0 +1,346 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>GETHOME — E-Commerce Portal (Prototype)</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --bg:#041022; --card:#071428; --accent1:#ff7ab6; --accent2:#7afcff; --muted:#9fb4c8; --glass:rgba(255,255,255,0.04); --radius:14px;
+    }
+    *{box-sizing:border-box}
+    body{margin:0;font-family:Inter, Poppins, system-ui;background:linear-gradient(180deg,var(--bg),#071733);color:#eaf6ff}
+    header{position:sticky;top:0;padding:14px 22px;background:linear-gradient(90deg,rgba(255,255,255,0.02),rgba(255,255,255,0.01));display:flex;align-items:center;justify-content:space-between;z-index:40}
+    .brand{display:flex;gap:12px;align-items:center}
+    .logo{width:48px;height:48px;border-radius:10px;background:linear-gradient(135deg,var(--accent1),var(--accent2));display:flex;align-items:center;justify-content:center;color:#021018;font-weight:800}
+    nav{display:flex;gap:8px;align-items:center}
+    nav a{color:var(--muted);text-decoration:none;padding:8px 12px;border-radius:10px;font-weight:600}
+    nav a.active, nav a:hover{background:var(--glass);color:var(--accent2)}
+    .actions{display:flex;gap:8px;align-items:center}
+    .btn{background:linear-gradient(90deg,var(--accent1),var(--accent2));border:none;color:#021018;padding:8px 12px;border-radius:10px;font-weight:800;cursor:pointer}
+    .ghost{background:transparent;border:1px solid rgba(255,255,255,0.04);padding:8px 12px;border-radius:10px;color:var(--muted);cursor:pointer}
+
+    main.wrap{max-width:1200px;margin:20px auto;padding:14px}
+    .page{display:none;animation:fadeIn .45s ease-in-out}
+    .page.active{display:block}
+    @keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+    .hero{display:flex;gap:18px;background:linear-gradient(180deg,rgba(255,255,255,0.02),rgba(255,255,255,0.01));padding:18px;border-radius:14px}
+    .hero-left{flex:1}
+    .hero-right{width:320px}
+    h1{margin:0;font-size:26px}
+    p.lead{color:var(--muted);margin:8px 0}
+
+    /* product grid */
+    .controls{display:flex;gap:10px;align-items:center;margin-top:12px}
+    .search{flex:1;display:flex;gap:8px}
+    .search input{flex:1;padding:10px;border-radius:10px;border:1px solid rgba(255,255,255,0.04);background:transparent;color:#eaf6ff}
+    .filter{display:flex;gap:8px}
+    .product-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;margin-top:14px}
+    .card{background:linear-gradient(180deg,rgba(255,255,255,0.02),rgba(255,255,255,0.01));padding:12px;border-radius:12px;display:flex;flex-direction:column;gap:10px}
+    .product-img{height:160px;border-radius:10px;background-size:cover;background-position:center}
+    .title{font-weight:700;color:#eaf6ff}
+    .price{font-weight:800;color:var(--accent2)}
+    .row{display:flex;justify-content:space-between;align-items:center}
+
+    /* tables */
+    table{width:100%;border-collapse:collapse;margin-top:12px}
+    th,td{padding:10px;border-bottom:1px dashed rgba(255,255,255,0.03);text-align:left;color:var(--muted)}
+    th{color:#bfefff}
+
+    /* forms */
+    form{display:flex;flex-direction:column;gap:8px}
+    input,textarea,select{padding:10px;border-radius:8px;border:1px solid rgba(255,255,255,0.04);background:transparent;color:#eaf6ff}
+    .success{color:#76e7b3}
+    .error{color:#ff8b8b}
+
+    footer{text-align:center;color:var(--muted);margin-top:18px}
+
+    @media(max-width:900px){.hero{flex-direction:column}.hero-right{width:100%}nav{display:none}}
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <div class="logo">SE</div>
+      <div>
+        <div style="font-weight:800;color:#eaf6ff">GetHome</div>
+        <div style="font-size:12px;color:var(--muted)">GETHOME</div>
+      </div>
+    </div>
+
+    <nav id="main-nav" aria-label="Main navigation">
+      <a href="#" data-route="home" class="active">Home</a>
+      <a href="#" data-route="products">Products</a>
+      <a href="#" data-route="wishlist">Wishlist</a>
+      <a href="#" data-route="orders">Orders</a>
+      <a href="#" data-route="reviews">Reviews</a>
+      <a href="#" data-route="customer">Customer Care</a>
+      <a href="#" data-route="reports">Reports</a>
+      <a href="#" data-route="contact">Contact</a>
+      <a href="#" data-route="about">About</a>
+    </nav>
+
+    <div class="actions">
+      <button class="ghost" id="open-wishlist">Wishlist (<span id="wish-count">0</span>)</button>
+      <button class="ghost" id="open-orders">Orders (<span id="order-count">0</span>)</button>
+      <button class="btn" id="btn-auth">Login / Register</button>
+    </div>
+  </header>
+
+  <main class="wrap">
+
+    <!-- HOME -->
+    <section id="home" class="page active">
+      <div class="hero">
+        <div class="hero-left">
+          <h1>GETHOME — Vibrant shopping, effortless checkout</h1>
+          <p class="lead">Browse curated products, save favourites, track orders, and reach out to customer care — all in a polished, colorful UI.</p>
+
+          <div class="controls">
+            <div class="search">
+              <input id="search" placeholder="Search products, e.g. headphones" aria-label="Search products">
+              <select id="category"><option value="all">All Categories</option><option value="electronics">Electronics</option><option value="fashion">Fashion</option><option value="home">Home</option></select>
+            </div>
+            <select id="sort"><option value="default">Sort: Featured</option><option value="price-asc">Price — Low to High</option><option value="price-desc">Price — High to Low</option><option value="newest">Newest</option></select>
+          </div>
+
+          <div id="product-list" class="product-grid" aria-live="polite"></div>
+        </div>
+
+        <aside class="hero-right">
+          <div class="card">
+            <strong>Quick Account</strong>
+            <p style="color:var(--muted);margin:8px 0">Sign in to sync wishlist & orders. </p>
+            <div style="display:flex;gap:8px">
+              <button class="btn" id="quick-login">Sign in</button>
+              <button class="ghost" id="quick-register">Register</button>
+            </div>
+          </div>
+
+          <div class="card" style="margin-top:12px">
+            <strong>Customer Care</strong>
+            <p style="color:var(--muted);margin:8px 0">Quick support — ticketing.</p>
+            <form id="customer-care-mini">
+              <input id="cc-name" placeholder="Name" required>
+              <input id="cc-email" type="email" placeholder="Email" required>
+              <textarea id="cc-msg" rows="3" placeholder="How can we help?" required></textarea>
+              <button class="btn" type="submit">Send</button>
+              <div id="cc-mini-status"></div>
+            </form>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- PRODUCTS -->
+    <section id="products" class="page">
+      <h2>Products</h2>
+      <div id="products-grid" class="product-grid"></div>
+    </section>
+
+    <!-- WISHLIST -->
+    <section id="wishlist" class="page">
+      <h2>Your Wishlist</h2>
+      <table id="wishlist-table"><thead><tr><th>Product</th><th>Price</th><th>Action</th></tr></thead><tbody></tbody></table>
+    </section>
+
+    <!-- ORDERS -->
+    <section id="orders" class="page">
+      <h2>Your Orders</h2>
+      <table id="orders-table"><thead><tr><th>Order ID</th><th>Product</th><th>Qty</th><th>Price</th><th>Status</th></tr></thead><tbody></tbody></table>
+    </section>
+
+    <!-- REVIEWS -->
+    <section id="reviews" class="page">
+      <h2>Comments & Reviews</h2>
+      <div id="reviews-list" style="display:flex;flex-direction:column;gap:10px"></div>
+      <form id="review-form" style="max-width:640px;margin-top:12px">
+        <input id="rev-name" placeholder="Your name" required>
+        <textarea id="rev-text" rows="3" placeholder="Write your review" required></textarea>
+        <button class="btn" type="submit">Post Review</button>
+      </form>
+    </section>
+
+    <!-- CUSTOMER CARE PAGE -->
+    <section id="customer" class="page">
+      <h2>Customer Care</h2>
+      <form id="cc-page-form" style="max-width:640px">
+        <input id="ccp-name" placeholder="Full name" required>
+        <input id="ccp-email" type="email" placeholder="Email" required>
+        <select id="ccp-topic"><option>Order issue</option><option>Payment</option><option>Return</option><option>Other</option></select>
+        <textarea id="ccp-desc" rows="4" placeholder="Describe your issue" required></textarea>
+        <button class="btn" type="submit">Submit Ticket</button>
+      </form>
+      <div id="cc-page-status" style="margin-top:12px"></div>
+    </section>
+
+    <!-- REPORTS -->
+    <section id="reports" class="page">
+      <h2>Reports & Admin Tickets</h2>
+      <form id="report-form" style="max-width:640px">
+        <label for="rep-prod">Product</label>
+        <select id="rep-prod"></select>
+        <textarea id="rep-msg" rows="3" placeholder="Describe issue or report" required></textarea>
+        <button class="ghost" type="submit">Create Report</button>
+        <div id="rep-status"></div>
+      </form>
+      <h3 style="margin-top:14px">Report Log</h3>
+      <table id="reports-table"><thead><tr><th>Report ID</th><th>Product</th><th>Details</th></tr></thead><tbody></tbody></table>
+    </section>
+
+    <!-- CONTACT / ABOUT -->
+    <section id="contact" class="page">
+      <h2>Contact</h2>
+      <p style="color:var(--muted)">support@GETHOME. • +91 98765 43210</p>
+      <p style="color:var(--muted)">Address: 123 St, Bangalore, India</p>
+    </section>
+
+    <section id="about" class="page">
+      <h2>About GETHOME</h2>
+      <p style="color:var(--muted);max-width:800px">GETHOME is a colorful prototype built to showcase modern e-commerce flows: navigation, user auth, wishlist, orders, reviews, customer care, and reporting. This is frontend-only; all data is stored locally in your browser for purposes.</p>
+    </section>
+
+    
+  </main>
+
+  <!-- AUTH Modal -->
+  <div id="auth-modal" style="position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,0.6);z-index:200">
+    <div style="width:920px;max-width:95%;background:linear-gradient(180deg,#071b2b,#041322);padding:14px;border-radius:12px;display:flex;gap:12px;color:#eaf6ff">
+      <div style="flex:1">
+        <div style="display:flex;gap:8px;margin-bottom:12px">
+          <button class="tab active" id="auth-tab-login">Login</button>
+          <button class="tab" id="auth-tab-register">Register</button>
+        </div>
+        <div id="login-panel">
+          <form id="login-form">
+            <label>Email</label>
+            <input id="login-email" type="email" placeholder="you@example.com" required>
+            <label>Password</label>
+            <input id="login-pass" type="password" placeholder="password" required>
+            <div style="display:flex;gap:8px;margin-top:10px">
+              <button class="btn" type="submit">Sign In</button>
+              <button class="ghost" type="button" id="login-close">Close</button>
+            </div>
+            <div id="login-error" style="margin-top:8px"></div>
+          </form>
+        </div>
+
+        <div id="register-panel" style="display:none">
+          <form id="register-form">
+            <label>Full name</label>
+            <input id="reg-name" placeholder="Your full name" required>
+            <label>Email</label>
+            <input id="reg-email" type="email" placeholder="you@example.com" required>
+            <label>Password</label>
+            <input id="reg-pass" type="password" placeholder="min 8 chars" required>
+            <label>Confirm password</label>
+            <input id="reg-pass2" type="password" placeholder="repeat password" required>
+            <div style="display:flex;gap:8px;margin-top:10px">
+              <button class="btn" type="submit">Create Account</button>
+              <button class="ghost" type="button" id="register-close">Close</button>
+            </div>
+            <div id="reg-msg" style="margin-top:8px"></div>
+          </form>
+        </div>
+      </div>
+
+      <div style="width:320px;padding:10px;background:linear-gradient(180deg,rgba(255,255,255,0.02),rgba(255,255,255,0.01));border-radius:10px">
+        <h3 style="margin-top:0">Why create an account?</h3>
+        <ul style="color:var(--muted);margin:8px 0">
+          <li>Save wishlist</li>
+          <li>View order history</li>
+          <li>Post reviews</li>
+        </ul>
+        <div style="margin-top:10px">
+          <strong>Signed in as:</strong>
+          <div id="current-user" style="color:var(--accent2);margin-top:8px">Not signed in</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // sample products
+    const SAMPLE_PRODUCTS = [
+      {id:'p1',title:'Aurora Headphones',price:2499,category:'electronics',img:'https://images.unsplash.com/photo-1511367461989-f85a21fda167?auto=format&fit=crop&w=800&q=60',popularity:8,created:1680000000000},
+      {id:'p2',title:'Neon Smartwatch',price:4999,category:'electronics',img:'https://images.unsplash.com/photo-1519741493384-9b4712b8b0e3?auto=format&fit=crop&w=800&q=60',popularity:9,created:1690000000000},
+      {id:'p3',title:'Comfy Sneakers',price:3499,category:'fashion',img:'https://images.unsplash.com/photo-1519744792095-2f2205e87b6f?auto=format&fit=crop&w=800&q=60',popularity:7,created:1670000000000},
+      {id:'p4',title:'Minimal Backpack',price:1999,category:'fashion',img:'https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=800&q=60',popularity:6,created:1660000000000},
+      {id:'p5',title:'Smart Lamp',price:1299,category:'home',img:'https://images.unsplash.com/photo-1517694712202-14dd9538aa97?auto=format&fit=crop&w=800&q=60',popularity:5,created:1650000000000},
+      {id:'p6',title:'Artisan Mug',price:499,category:'home',img:'https://images.unsplash.com/photo-1504754524776-8f4f37790ca0?auto=format&fit=crop&w=800&q=60',popularity:4,created:1640000000000}
+    ];
+
+    // local storage helpers
+    const storage = { get(k,f){try{return JSON.parse(localStorage.getItem(k))??f;}catch(e){return f}}, set(k,v){localStorage.setItem(k,JSON.stringify(v))}};
+    let USERS = storage.get('se_users',[]);
+    let CURRENT_USER = storage.get('se_current',null);
+    let WISHLIST = storage.get('se_wishlist',[]);
+    let ORDERS = storage.get('se_orders',[]);
+    let REVIEWS = storage.get('se_reviews',[]);
+    let REPORTS = storage.get('se_reports',[]);
+
+    // DOM helpers
+    const $ = s => document.querySelector(s); const $$ = s => document.querySelectorAll(s);
+
+    function init(){ renderProductList(SAMPLE_PRODUCTS); renderProductsGrid(); renderReports(); renderTables(); renderReviews(); renderCounts(); attachEvents(); updateUserUI(); }
+
+    // render functions
+    function renderProductList(list){ const el = $('#product-list'); el.innerHTML=''; list.forEach(p=>el.appendChild(productCard(p))); }
+    function renderProductsGrid(){ const el = $('#products-grid'); el.innerHTML=''; SAMPLE_PRODUCTS.forEach(p=>el.appendChild(productCard(p,false))); }
+    function productCard(p,withActions=true){ const card=document.createElement('div'); card.className='card'; const img=document.createElement('div'); img.className='product-img'; img.style.backgroundImage=`url(${p.img})`; const title=document.createElement('div'); title.className='title'; title.textContent=p.title; const price=document.createElement('div'); price.className='price'; price.textContent='₹'+p.price; const row=document.createElement('div'); row.className='row'; if(withActions){ const buy=document.createElement('button'); buy.className='btn'; buy.textContent='Buy now'; buy.onclick=()=>createOrder(p); const wish=document.createElement('button'); wish.className='ghost'; wish.textContent='Wishlist'; wish.onclick=()=>toggleWishlist(p); row.appendChild(price); row.appendChild(buy); row.appendChild(wish); } else { row.appendChild(price); } card.appendChild(img); card.appendChild(title); card.appendChild(row); return card; }
+
+    function renderTables(){ renderWishlistTable(); renderOrdersTable(); }
+    function renderWishlistTable(){ const tb = $('#wishlist-table tbody'); if(!tb) return; tb.innerHTML=''; WISHLIST.forEach(i=>{ const tr=document.createElement('tr'); tr.innerHTML=`<td>${i.title}</td><td>₹${i.price}</td><td><button class='ghost' data-id='${i.id}'>Remove</button></td>`; tb.appendChild(tr); }); $$('button.ghost[data-id]').forEach(b=>b.onclick=e=>{ const id=e.target.dataset.id; WISHLIST=WISHLIST.filter(x=>x.id!==id); storage.set('se_wishlist',WISHLIST); renderWishlistTable(); renderCounts(); }); }
+    function renderOrdersTable(){ const tb = $('#orders-table tbody'); if(!tb) return; tb.innerHTML=''; ORDERS.forEach(o=>{ const tr=document.createElement('tr'); tr.innerHTML=`<td>${o.orderId}</td><td>${o.product}</td><td>${o.qty}</td><td>₹${o.price}</td><td>${o.status}</td>`; tb.appendChild(tr); }); }
+
+    function renderReviews(){ const list = $('#reviews-list'); if(!list) return; list.innerHTML=''; REVIEWS.slice().reverse().forEach(r=>{ const d=document.createElement('div'); d.style.padding='10px'; d.style.borderRadius='8px'; d.style.background='rgba(255,255,255,0.02)'; d.innerHTML=`<div style='display:flex;justify-content:space-between;align-items:center'><strong style='color:#eaf6ff'>${escapeHtml(r.name)}</strong><small style='color:var(--muted)'>${new Date(r.date).toLocaleString()}</small></div><div style='color:var(--muted);margin-top:8px'>${escapeHtml(r.text)}</div>`; list.appendChild(d); }); }
+
+    function renderReports(){ const sel = $('#rep-prod'); if(sel){ sel.innerHTML=''; SAMPLE_PRODUCTS.forEach(p=>{ const opt=document.createElement('option'); opt.value=p.id; opt.textContent=p.title; sel.appendChild(opt); }); } const tb = $('#reports-table tbody'); if(!tb) return; tb.innerHTML=''; REPORTS.forEach(r=>{ const tr=document.createElement('tr'); tr.innerHTML=`<td>${r.id}</td><td>${r.product}</td><td>${escapeHtml(r.details)}</td>`; tb.appendChild(tr); }); }
+
+    function renderCounts(){ $('#wish-count').textContent=WISHLIST.length; $('#order-count').textContent=ORDERS.length; }
+
+    // actions
+    function toggleWishlist(p){ const found=WISHLIST.find(i=>i.id===p.id); if(found){ WISHLIST=WISHLIST.filter(i=>i.id!==p.id); } else { WISHLIST.push({...p,added:new Date().toISOString()}); } storage.set('se_wishlist',WISHLIST); renderWishlistTable(); renderCounts(); }
+    function createOrder(p){ const order={orderId:'ORD'+Math.floor(Math.random()*90000+10000),product:p.title,qty:1,price:p.price,status:'Processing',date:new Date().toISOString()}; ORDERS.unshift(order); storage.set('se_orders',ORDERS); renderOrdersTable(); renderCounts(); alert('Order placed: '+order.orderId); }
+
+    // auth
+    function openAuth(){ $('#auth-modal').style.display='flex'; showAuthPanel('login'); updateUserUI(); }
+    function closeAuth(){ $('#auth-modal').style.display='none'; }
+    function showAuthPanel(which){ if(which==='login'){ $('#login-panel').style.display='block'; $('#register-panel').style.display='none'; $('#auth-tab-login').classList.add('active'); $('#auth-tab-register').classList.remove('active'); } else { $('#login-panel').style.display='none'; $('#register-panel').style.display='block'; $('#auth-tab-login').classList.remove('active'); $('#auth-tab-register').classList.add('active'); } }
+
+    function handleRegister(e){ e.preventDefault(); const name=$('#reg-name').value.trim(); const email=$('#reg-email').value.trim().toLowerCase(); const pass=$('#reg-pass').value; const pass2=$('#reg-pass2').value; const msg=$('#reg-msg'); msg.textContent=''; if(!name||!email||!pass){ msg.textContent='All fields required'; msg.className='error'; return } if(!validateEmail(email)){ msg.textContent='Invalid email'; msg.className='error'; return } if(pass.length<8){ msg.textContent='Password min 8 chars'; msg.className='error'; return } if(pass!==pass2){ msg.textContent='Passwords do not match'; msg.className='error'; return } if(USERS.find(u=>u.email===email)){ msg.textContent='Email already registered'; msg.className='error'; return } const user={id:'U'+Date.now(),name,email,password:pass}; USERS.push(user); storage.set('se_users',USERS); msg.textContent='Account created — sign in now'; msg.className='success'; $('#register-form').reset(); }
+
+    function handleLogin(e){ e.preventDefault(); const email=$('#login-email').value.trim().toLowerCase(); const pass=$('#login-pass').value; const err=$('#login-error'); err.textContent=''; const user=USERS.find(u=>u.email===email && u.password===pass); if(!user){ err.textContent='Invalid credentials'; err.className='error'; return } CURRENT_USER={id:user.id,name:user.name,email:user.email}; storage.set('se_current',CURRENT_USER); updateUserUI(); closeAuth(); alert('Signed in as '+user.name); }
+
+    function updateUserUI(){ $('#current-user').textContent = CURRENT_USER ? `${CURRENT_USER.name} (${CURRENT_USER.email})` : 'Not signed in'; }
+
+    // reviews, cc, reports
+    function handleReview(e){ e.preventDefault(); const name=$('#rev-name').value.trim(); const text=$('#rev-text').value.trim(); if(!name||!text) return alert('Please fill all fields'); REVIEWS.push({name,text,date:new Date().toISOString()}); storage.set('se_reviews',REVIEWS); renderReviews(); $('#review-form').reset(); }
+    function handleCCMini(e){ e.preventDefault(); $('#cc-mini-status').textContent=''; setTimeout(()=>{ $('#cc-mini-status').textContent='Thanks — we will contact you .'; $('#cc-mini-status').className='success'; $('#customer-care-mini').reset(); },700); }
+    function handleCCPage(e){ e.preventDefault(); $('#cc-page-status').textContent=''; setTimeout(()=>{ $('#cc-page-status').textContent='Ticket submitted — we will respond soon.'; $('#cc-page-status').className='success'; $('#cc-page-form').reset(); },700); }
+    function handleReport(e){ e.preventDefault(); const pid=$('#rep-prod').value; const details=$('#rep-msg').value.trim(); if(!details) return; const product=SAMPLE_PRODUCTS.find(p=>p.id===pid).title; const rep={id:'R'+Math.floor(Math.random()*90000+1000),product,details,date:new Date().toISOString()}; REPORTS.unshift(rep); storage.set('se_reports',REPORTS); renderReports(); $('#rep-status').textContent='Report created: '+rep.id; $('#report-form').reset(); }
+
+    // simple search/filter/sort
+    function applyFilters(){ const q=$('#search').value.trim().toLowerCase(); const cat=$('#category').value; const sort=$('#sort').value; let list=SAMPLE_PRODUCTS.filter(p=> (p.title.toLowerCase().includes(q) || (p.category && p.category.includes(q)) ) ); if(cat!=='all') list=list.filter(p=>p.category===cat); if(sort==='price-asc') list.sort((a,b)=>a.price-b.price); if(sort==='price-desc') list.sort((a,b)=>b.price-a.price); if(sort==='newest') list.sort((a,b)=>b.created-b.created); renderProductList(list); }
+
+    // nav
+    function attachEvents(){ $$('#main-nav a').forEach(a=>a.addEventListener('click',e=>{ e.preventDefault(); $$('#main-nav a').forEach(x=>x.classList.remove('active')); a.classList.add('active'); const route=a.dataset.route; showPage(route); })); $('#btn-auth').addEventListener('click',openAuth); $('#login-close').addEventListener('click',closeAuth); $('#register-close').addEventListener('click',closeAuth); $('#auth-tab-login').addEventListener('click',()=>showAuthPanel('login')); $('#auth-tab-register').addEventListener('click',()=>showAuthPanel('register')); $('#register-form').addEventListener('submit',handleRegister); $('#login-form').addEventListener('submit',handleLogin); $('#review-form').addEventListener('submit',handleReview); $('#customer-care-mini').addEventListener('submit',handleCCMini); $('#cc-page-form').addEventListener('submit',handleCCPage); $('#report-form').addEventListener('submit',handleReport); $('#search').addEventListener('input',applyFilters); $('#category').addEventListener('change',applyFilters); $('#sort').addEventListener('change',applyFilters); $('#quick-login').addEventListener('click',openAuth); $('#quick-register').addEventListener('click',()=>{ openAuth(); showAuthPanel('register'); }); $('#open-wishlist').addEventListener('click',()=>{ showPage('wishlist'); highlightNav('wishlist'); scrollToTop(); }); $('#open-orders').addEventListener('click',()=>{ showPage('orders'); highlightNav('orders'); scrollToTop(); }); }
+    function showPage(id){ $$('.page').forEach(p=>p.classList.remove('active')); const el=$('#'+id); if(el) el.classList.add('active'); if(id==='products'){ renderProductsGrid(); } if(id==='reviews'){ renderReviews(); } if(id==='reports'){ renderReports(); } if(id==='wishlist'){ renderWishlistTable(); } if(id==='orders'){ renderOrdersTable(); } }
+    function highlightNav(route){ $$('#main-nav a').forEach(a=>a.classList.toggle('active', a.dataset.route===route)); }
+    function scrollToTop(){ window.scrollTo({top:0,behavior:'smooth'}); }
+
+    // utilities
+    function validateEmail(e){ return /^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(e); }
+    function escapeHtml(s){ return String(s).replace(/[&<>\"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;'}[c]||c)); }
+
+    // persist on unload
+    window.addEventListener('beforeunload',()=>{ storage.set('se_users',USERS); storage.set('se_current',CURRENT_USER); storage.set('se_wishlist',WISHLIST); storage.set('se_orders',ORDERS); storage.set('se_reviews',REVIEWS); storage.set('se_reports',REPORTS); });
+
+    // init
+    document.addEventListener('DOMContentLoaded',init);
+  </script>
+</body>
+</html>
+
